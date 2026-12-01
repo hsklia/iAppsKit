@@ -20,6 +20,7 @@ are retained. Fork changes include AI assistance and are not an upstream contrib
    `meloharbor://connection?request=<canonical-uuid>`. The helper connects and
    returns `iappskit://connection?request=<same-uuid>&status=ready`. Only the matching
    pending request is accepted, then the real device connection is checked again.
+   The connection gate runs before the first device-readiness/preflight check.
    Background refresh never opens another app. A callback cannot install an app.
 
 Account material remains in the app sandbox / device-only, non-synchronizing
@@ -34,6 +35,7 @@ Clone recursively. No operator Apple identity is configured by this fork.
 git submodule update --init --recursive
 swiftc SideStore/IAppsKit/CompanionLink.swift tests/companion/main.swift -o /tmp/kit-links
 /tmp/kit-links
+python3 tests/companion/preflight.py
 python3 scripts/build-iappskit.py
 ```
 

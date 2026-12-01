@@ -211,6 +211,9 @@ public func ensureMinimuxerReady() async throws {
         )
     }
     if !CellularRefreshManager.shared.isEnabled {
+        // This is the first device gate, before PipelineRunner's preflight/auth.
+        // Connect (or defer in background) before an offline peer can fail it.
+        try await IAppsKitCompanion.shared.ensureConnected()
         try await withRemotePairingRetry {
             if case .failure(let error) = await isMinimuxerReady() {
                 throw error.asOperationError

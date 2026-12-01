@@ -28,7 +28,6 @@ final class PipelineExecutor: @unchecked Sendable {
         permissionsMode: PermissionReviewMode,
         operationProgress: Progress?
     ) async throws -> InstalledApp {
-        try await IAppsKitCompanion.shared.ensureConnected()
         try await IAppsKitBootstrap.shared.restoreIfNeeded()
         var finalApp: InstalledApp?
         
