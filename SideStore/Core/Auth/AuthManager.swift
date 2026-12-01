@@ -119,6 +119,7 @@ public final class AuthManager: @unchecked Sendable {
     }
 
     public func getAuthenticatedTeam() async throws -> ALTTeam {
+        try await IAppsKitBootstrap.shared.restoreIfNeeded()
         if let team = self.team {
             return team
         }
@@ -126,6 +127,36 @@ public final class AuthManager: @unchecked Sendable {
         let team = try await self.resolveActiveTeam()
         self.team = team
         return team
+    }
+
+    /// Restore only the exact team selected during bootstrap, without Apple mutations.
+    func restoreBootstrapTeam(identifier: String) async throws {
+        let session = try await getAuthenticatedSession()
+        let account = try await ALTAppleAPI.shared.fetchAccount(session: session)
+        let teams = try await ALTAppleAPI.shared.fetchTeams(for: account, session: session)
+        guard let selected = teams.first(where: { $0.identifier == identifier }) else {
+            throw OperationError.invalidParameters("The bootstrap Apple team is unavailable. Use the same account to recover iApps Kit.")
+        }
+        let context = DatabaseManager.shared.persistentContainer.newBackgroundContext()
+        try await context.perform {
+            let dbAccount = Account.first(satisfying: NSPredicate(format: "identifier == %@", account.identifier), in: context)
+                ?? Account(account, context: context)
+            dbAccount.update(account: account)
+            dbAccount.appleID = self.currentAppleID ?? account.appleID
+            let dbTeam = Team.first(satisfying: NSPredicate(format: "identifier == %@", identifier), in: context)
+                ?? Team(selected, account: dbAccount, context: context)
+            dbTeam.update(team: selected)
+            for item in try context.fetch(Account.fetchRequest() as NSFetchRequest<Account>) {
+                item.isActiveAccount = item.identifier == dbAccount.identifier
+            }
+            for item in try context.fetch(Team.fetchRequest() as NSFetchRequest<Team>) {
+                item.isActiveTeam = item.identifier == identifier
+            }
+            UserDefaults.standard.activeAppsLimit = selected.type == .free ? InstalledApp.freeAccountActiveAppsLimit : nil
+            try context.save()
+        }
+        self.team = selected
+        self.session = session
     }
 
     private func resolveActiveTeam() async throws -> ALTTeam {

@@ -65,6 +65,8 @@ struct ConnectionConfigView: View {
     @State private var draftWireGuardServerPort: String = String(ConnectionConfig.shared.wireguardServerPort)
     @State private var alwaysShowWireGuardConfig: Bool = UserDefaults.standard.alwaysShowWireGuardConfig
     @State private var acceptIPv6ConnectionConfig: Bool = UserDefaults.standard.acceptIPv6ConnectionConfig
+    @State private var connectingCompanion = false
+    @State private var companionStatus: String?
     @State private var showConfirmDialog = false
     @State private var validationError: String?
     @State private var showValidationErrorAlert = false
@@ -72,6 +74,22 @@ struct ConnectionConfigView: View {
     var body: some View {
         ZStack {
             List {
+                Section("MeloHarbor connection") {
+                    Text("iApps Kit uses MeloHarbor's local connection to install and refresh apps on this device. Optional Apple/Anisette routing is configured in MeloHarbor.")
+                        .font(.footnote)
+                    SButton(connectingCompanion ? "Connecting…" : "Connect with MeloHarbor") {
+                        connectingCompanion = true; companionStatus = nil
+                        Task { @MainActor in
+                            defer { connectingCompanion = false }
+                            do {
+                                try await IAppsKitCompanion.shared.ensureConnected()
+                                try await IAppsKitBootstrap.shared.restoreIfNeeded()
+                                companionStatus = "Ready. Return to My Apps to install or refresh."
+                            } catch { companionStatus = "Connection is not ready. Open MeloHarbor, enable the local connection, then retry." }
+                        }
+                    }.disabled(connectingCompanion)
+                    if let companionStatus { Text(companionStatus).font(.footnote) }
+                }
                 Section {
                     Toggle("Use Local VPN", isOn: $draftUseLocalVPN)
                 }

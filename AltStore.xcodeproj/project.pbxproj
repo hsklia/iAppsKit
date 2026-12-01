@@ -76,14 +76,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A82BE360304AAF490055C3DE /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A82BE360304AAF490055C3DE /* Exceptions for "Shared" folder in "AltWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Extensions/ALTApplication+AltStoreApp.swift",
 			);
 			target = BF989166250AABF3002ACF50 /* AltWidgetExtension */;
 		};
-		A8EEC36B2F4B0D8700F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EEC36B2F4B0D8700F2436D /* Exceptions for "Shared" folder in "SideBackup" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Errors/ALTLocalizedError.swift,
@@ -92,7 +92,7 @@
 			);
 			target = BF58047A246A28F7008AE704 /* SideBackup */;
 		};
-		A8EEC3CA2F4B0EFC00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EEC3CA2F4B0EFC00F2436D /* Exceptions for "AltWidget" folder in "AltWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -100,14 +100,14 @@
 			);
 			target = BF989166250AABF3002ACF50 /* AltWidgetExtension */;
 		};
-		A8EEC3E22F4B0FC800F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EEC3E22F4B0FC800F2436D /* Exceptions for "SideBackup" folder in "SideBackup" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = BF58047A246A28F7008AE704 /* SideBackup */;
 		};
-		A8EEC8CB2F4B146B00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EEC8CB2F4B146B00F2436D /* Exceptions for "AltStore" folder in "SideStore" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -186,7 +186,7 @@
 			};
 			target = BFD247692284B9A500981D42 /* SideStore */;
 		};
-		A8EEC8CD2F4B146B00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EEC8CD2F4B146B00F2436D /* Exceptions for "AltStore" folder in "AltWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Extensions/FileManager+URLs.swift",
@@ -194,7 +194,7 @@
 			);
 			target = BF989166250AABF3002ACF50 /* AltWidgetExtension */;
 		};
-		A8EECF492F4B195000F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EECF492F4B195000F2436D /* Exceptions for "SideStore" folder in "SideStore" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Tests/UITests/UITests.swift,
@@ -206,7 +206,7 @@
 			);
 			target = BFD247692284B9A500981D42 /* SideStore */;
 		};
-		A8EECF4A2F4B195000F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A8EECF4A2F4B195000F2436D /* Exceptions for "SideStore" folder in "AltWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Utils/datastructures/SingletonGenericMap.swift,
@@ -220,12 +220,80 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A8EEC3482F4B0D8600F2436D /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A8EEC36B2F4B0D8700F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, A82BE360304AAF490055C3DE /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
-		A8EEC3B92F4B0EFC00F2436D /* AltWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A8EEC3CA2F4B0EFC00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AltWidget; sourceTree = "<group>"; };
-		A8EEC3D92F4B0FC800F2436D /* SideBackup */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A8EEC3E22F4B0FC800F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SideBackup; sourceTree = "<group>"; };
-		A8EEC71D2F4B10D900F2436D /* xcconfigs */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = xcconfigs; sourceTree = "<group>"; };
-		A8EEC8412F4B146A00F2436D /* AltStore */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A8EEC8CB2F4B146B00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, A8EEC8CD2F4B146B00F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = AltStore; sourceTree = "<group>"; };
-		A8EECF2A2F4B195000F2436D /* SideStore */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A8EECF492F4B195000F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, A8EECF4A2F4B195000F2436D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SideStore; sourceTree = "<group>"; };
+		A8EEC3482F4B0D8600F2436D /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8EEC36B2F4B0D8700F2436D /* Exceptions for "Shared" folder in "SideBackup" target */,
+				A82BE360304AAF490055C3DE /* Exceptions for "Shared" folder in "AltWidgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A8EEC3B92F4B0EFC00F2436D /* AltWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8EEC3CA2F4B0EFC00F2436D /* Exceptions for "AltWidget" folder in "AltWidgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AltWidget;
+			sourceTree = "<group>";
+		};
+		A8EEC3D92F4B0FC800F2436D /* SideBackup */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8EEC3E22F4B0FC800F2436D /* Exceptions for "SideBackup" folder in "SideBackup" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = SideBackup;
+			sourceTree = "<group>";
+		};
+		A8EEC71D2F4B10D900F2436D /* xcconfigs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = xcconfigs;
+			sourceTree = "<group>";
+		};
+		A8EEC8412F4B146A00F2436D /* AltStore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8EEC8CB2F4B146B00F2436D /* Exceptions for "AltStore" folder in "SideStore" target */,
+				A8EEC8CD2F4B146B00F2436D /* Exceptions for "AltStore" folder in "AltWidgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = AltStore;
+			sourceTree = "<group>";
+		};
+		A8EECF2A2F4B195000F2436D /* SideStore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A8EECF492F4B195000F2436D /* Exceptions for "SideStore" folder in "SideStore" target */,
+				A8EECF4A2F4B195000F2436D /* Exceptions for "SideStore" folder in "AltWidgetExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = SideStore;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -423,13 +491,13 @@
 			);
 			mainGroup = BFD247612284B9A500981D42;
 			packageReferences = (
-				A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "Dependencies/SideSign" */,
+				A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "SideSign" */,
 				A8C37027302DA7F30010213A /* XCRemoteSwiftPackageReference "MarkdownKit" */,
 				A8C3702A302DA80D0010213A /* XCRemoteSwiftPackageReference "KeychainAccess" */,
 				A8C3702D302DA82A0010213A /* XCRemoteSwiftPackageReference "Nuke" */,
 				A8C37033302DA84D0010213A /* XCRemoteSwiftPackageReference "Starscream" */,
 				A8C37037302DA8D90010213A /* XCRemoteSwiftPackageReference "SemanticVersion" */,
-				A87939D1303A89C9004D9227 /* XCLocalSwiftPackageReference "Dependencies/minimuxer" */,
+				A87939D1303A89C9004D9227 /* XCLocalSwiftPackageReference "minimuxer" */,
 				A8E8DEA43059BC8800F69B47 /* XCRemoteSwiftPackageReference "CodeSignKit" */,
 			);
 			productRefGroup = BFD2476B2284B9A500981D42 /* Products */;
@@ -845,7 +913,8 @@
 					"-w",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = SideStore;
+				PRODUCT_NAME = IAppsKit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -894,7 +963,8 @@
 					"-w",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = SideStore;
+				PRODUCT_NAME = IAppsKit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -950,11 +1020,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A87939D1303A89C9004D9227 /* XCLocalSwiftPackageReference "Dependencies/minimuxer" */ = {
+		A87939D1303A89C9004D9227 /* XCLocalSwiftPackageReference "minimuxer" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Dependencies/minimuxer;
 		};
-		A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "Dependencies/SideSign" */ = {
+		A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "SideSign" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Dependencies/SideSign;
 		};
@@ -1053,7 +1123,7 @@
 		};
 		A8F5E9AE30422E3600DBD7E1 /* SideSign */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "Dependencies/SideSign" */;
+			package = A8C37021302DA7A70010213A /* XCLocalSwiftPackageReference "SideSign" */;
 			productName = SideSign;
 		};
 /* End XCSwiftPackageProductDependency section */

@@ -6,6 +6,8 @@
 	<string>https://ani.sidestore.io</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>iApps Kit</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -52,25 +54,29 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>SideStore General</string>
+			<string>iApps Kit General</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sidestore</string>
+				<string>iappskit</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>SideStore Backup</string>
+			<string>iApps Kit Backup</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sidestore-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+				<string>iappskit-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>IAppsKitBaseBundleIdentifier</key>
+	<string>ir.iapps.kit</string>
+	<key>IAppsKitUpstreamCommit</key>
+	<string>4f3d18d98c5fbee72c80f787ceb2e8e09ded60a6</string>
 	<key>INIntentsSupported</key>
 	<array>
 		<string>RefreshAllIntent</string>
@@ -78,9 +84,7 @@
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
-		<string>sidestore-com.SideStore.SideStore</string>
-		<string>sidestore-com.SideStore.SideStore.Beta</string>
-		<string>localdevvpn</string>
+		<string>meloharbor</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
@@ -164,7 +168,11 @@
 		<string>_vnc._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>SideStore can use local network access to discover Bonjour (mDNS) services on your network. This is not required for core functionality.</string>
+	<string>iApps Kit uses its companion connection to install and refresh your apps on this device.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>SideStore uses location updates to keep background operations active.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SideStore uses location updates to keep background operations active.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>RefreshAllIntent</string>
@@ -235,10 +243,6 @@
 		<string>remote-notification</string>
 		<string>processing</string>
 	</array>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>SideStore uses location updates to keep background operations active.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>SideStore uses location updates to keep background operations active.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -312,5 +316,7 @@
 			</dict>
 		</dict>
 	</array>
+	<key>IAppsKitBootstrapProtocol</key>
+	<integer>1</integer>
 </dict>
 </plist>

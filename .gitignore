@@ -104,3 +104,5 @@ tmp
 
 scratch*.sh
 *.sh
+# Local iApps fork builds
+.build/

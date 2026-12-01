@@ -1,5 +1,5 @@
 {
-  "originHash" : "7f482fba8fa6b0b7ca118621a37366c67b88dd615017766ff3bbb30980f2eda6",
+  "originHash" : "9665cdfdde1e390bd8d85d0f26a3a168d4657494a200315dbf212a2391aa4b3d",
   "pins" : [
     {
       "identity" : "anisettekit",
@@ -13,7 +13,7 @@
     {
       "identity" : "codesignkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/mahee96/CodeSignKit",
+      "location" : "https://github.com/mahee96/CodeSignKit.git",
       "state" : {
         "branch" : "main",
         "revision" : "d0c67710fda9a2646b9e829cb2cf443892728371"
@@ -114,8 +114,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/weichsel/ZIPFoundation.git",
       "state" : {
-        "revision" : "22787ffb59de99e5dc1fbfe80b19c97a904ad48d",
-        "version" : "0.9.20"
+        "revision" : "e7048f0569f0ba37df26f8357f560b9d25e9a284",
+        "version" : "0.9.21"
       }
     }
   ],

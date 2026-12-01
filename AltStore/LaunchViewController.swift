@@ -81,6 +81,11 @@ final class LaunchViewController: UIViewController {
         }
         do {
             try await DatabaseManager.shared.start()
+            #if !targetEnvironment(simulator)
+            // A failed network restore keeps the private hand-off for a foreground retry.
+            do { try await IAppsKitBootstrap.shared.restoreIfNeeded() }
+            catch { debugLog("iApps Kit bootstrap restore is pending; reconnect and retry.") }
+            #endif
             await self.finishLaunching()
         } catch {
             await self.handleLaunchError(error, retryCallback: self.runLaunchSequence)
