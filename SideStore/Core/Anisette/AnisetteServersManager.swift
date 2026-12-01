@@ -112,6 +112,27 @@ public actor AnisetteServersManager {
         }
     }
 
+    /// The ADI blob is bound to the bootstrap server. Keep that exact server
+    /// available even when absent from the downloaded community list.
+    func useBootstrapServer(_ address: String) throws {
+        var items = loadLocalServers()
+        if let index = items.firstIndex(where: { $0.address == address }) {
+            items[index].isHidden = false
+        } else {
+            items.insert(AnisetteServerItem(name: "iApps Kit setup", address: address), at: 0)
+        }
+        let data = try JSONEncoder().encode(items)
+        try data.write(to: userFacingFileURL, options: .atomic)
+        try data.write(to: privateBackupFileURL, options: .atomic)
+        guard try Data(contentsOf: privateBackupFileURL) == data else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        inMemoryServersCache = items
+        isOfflineMode = true
+        importedFileName = "iApps Kit setup"
+        UserDefaults.standard.menuAnisetteURL = address
+    }
+
     public func getActiveServerURLs() -> [String] {
         let servers = loadLocalServers()
         return servers.filter { !$0.isHidden }.map(\.address)

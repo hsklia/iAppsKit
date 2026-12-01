@@ -73,7 +73,7 @@ actor IAppsKitBootstrap {
         let defaults = UserDefaults.standard
         defaults.useOnDeviceAnisette = false
         defaults.disableAnisetteRotation = true
-        defaults.menuAnisetteURL = p.anisetteServer.absoluteString
+        try await AnisetteServersManager.shared.useBootstrapServer(p.anisetteServer.absoluteString)
         defaults.customAnisetteClientInfo = "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
         defaults.customAnisetteUserAgent = "AuthKit/1 (Macintosh; OS X 26.6) (com.apple.akd/1.0)"
         AnisetteDataManager.shared.clearCache()

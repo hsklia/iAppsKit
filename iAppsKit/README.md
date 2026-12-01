@@ -10,7 +10,7 @@ are retained. Fork changes include AI assistance and are not an upstream contrib
 2. siboot pairs locally, signs `ir.iapps.kit` with the user's selected Apple team,
    installs it and writes a private, bounded account hand-off through House Arrest.
 3. Kit restores the exact team, existing certificate/key, Xcode token and anisette
-   identity. No Apple password is transferred. The file is removed only after
+   identity. Its exact anisette server is persisted in the local server list with automatic list replacement disabled. No Apple password is transferred. The file is removed only after
    Keychain read-back and read-only Apple team validation succeed. Recovery keeps
    existing app data and refuses to switch an existing Kit to another Apple ID.
 4. Kit owns app installation, refresh and self-refresh. MeloHarbor owns the local

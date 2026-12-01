@@ -37,10 +37,10 @@ public enum AppConstants {
     
     public enum Sources {
         public static let fetchTimeout: TimeInterval  = 3.0
-        public static let defaultSourcesURL           = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.1/default-sources.json")!
-        public static let sideStoreCommunitySourceURL = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.1/source.json")!
-        public static let sideStoreFallbackIconURL    = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.1/icon.png")!
-        public static let sideStoreWebsite            = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.1/IAppsKit.ipa")!
+        public static let defaultSourcesURL           = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.2/default-sources.json")!
+        public static let sideStoreCommunitySourceURL = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.2/source.json")!
+        public static let sideStoreFallbackIconURL    = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.2/icon.png")!
+        public static let sideStoreWebsite            = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.2/IAppsKit.ipa")!
     }
     
     public enum Bonjour {
@@ -138,7 +138,7 @@ public enum AppConstants {
         // SideStore Documentation & Community URLs
         public static let pairingDocumentation      = URL(string: "https://docs.sidestore.io/docs/advanced/pairing-file")!
         public static let errorCodesDocumentation   = URL(string: "https://docs.sidestore.io/docs/troubleshooting/error-codes")!
-        public static let sideStoreWebsite          = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.1/IAppsKit.ipa")!
+        public static let sideStoreWebsite          = URL(string: "https://github.com/hsklia/iAppsKit/releases/download/v0.7.0-iapps.2/IAppsKit.ipa")!
         public static let sideStoreGitHub           = URL(string: "https://github.com/hsklia/iAppsKit")!
         public static let sideStoreIssues           = URL(string: "https://github.com/hsklia/iAppsKit/issues")!
         public static let sideStoreDiscord          = URL(string: "https://discord.gg/sidestore-949183273383395328")!
