@@ -3,6 +3,7 @@
 /// Foreground fallback for a stopped local VPN. Background refresh never opens UI.
 @MainActor final class IAppsKitCompanion {
     static let shared = IAppsKitCompanion()
+    var interactiveConnectionAllowed = true
     private var request: UUID?
     private var outcome: CompanionLink.Status?
     private var task: Task<Void, Error>?
@@ -13,6 +14,7 @@
     }
     func ensureConnected() async throws {
         if case .success(true) = await isMinimuxerReady() { return }
+        guard interactiveConnectionAllowed else { throw unavailable }
         if let task { return try await task.value }
         let work = Task { try await self.connect() }
         task = work

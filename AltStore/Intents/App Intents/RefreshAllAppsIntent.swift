@@ -32,6 +32,7 @@ class IntentError: NSError, CustomLocalizedStringResourceConvertible, @unchecked
     }
 }
 
+#if IAPPS_KIT_TEST_IMPORT
 @available(iOS 17.0, tvOS 17.0, *)
 struct InstallIPAIntent: AppIntent, ProgressReportingIntent
 {
@@ -85,151 +86,24 @@ struct InstallIPAIntent: AppIntent, ProgressReportingIntent
 }
 
 
-@available(iOS 17.0, tvOS 17.0, *)
-extension RefreshAllAppsIntent
-{
-    private actor OperationActor
-    {
-        private(set) var operation: BackgroundRefreshAppsOperation?
-        
-        func set(_ operation: BackgroundRefreshAppsOperation?)
-        {
-            self.operation = operation
-        }
-    }
-}
+#endif
 
 @available(iOS 17.0, tvOS 17.0, *)
-struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent, PredictableIntent, ProgressReportingIntent, ForegroundContinuableIntent
-{
+struct RefreshAllAppsIntent: AppIntent, CustomIntentMigratedAppIntent {
     static let intentClassName = "RefreshAllIntent"
-    
-    static var title: LocalizedStringResource = "Refresh All Apps"
-    static var description = IntentDescription("Refreshes your sideloaded apps to prevent them from expiring.")
-    
-    static var parameterSummary: some ParameterSummary {
-        Summary("Refresh All Apps")
-    }
-    
-    static var predictionConfiguration: some IntentPredictionConfiguration {
-        IntentPrediction {
-            DisplayRepresentation(
-                title: "Refresh All Apps",
-                subtitle: ""
-            )
-        }
-    }
-    
-    let presentsNotifications: Bool
-    
-    private let operationActor = OperationActor()
-    
-    init(presentsNotifications: Bool)
-    {
-        self.presentsNotifications = presentsNotifications
-        
-        self.progress.completedUnitCount = 0
-        self.progress.totalUnitCount = 1
-    }
-    
-    init()
-    {
-        self.init(presentsNotifications: false)
-    }
-    
-    func perform() async throws -> some IntentResult & ProvidesDialog
-    {
-        do
-        {
-            // Request foreground execution at ~27 seconds to gracefully handle timeout.
-            let deadline: ContinuousClock.Instant = .now + .seconds(27)
-            
-            try await withThrowingTaskGroup(of: Void.self) { taskGroup in
-                taskGroup.addTask {
-                    try await self.refreshAllApps()
-                }
-                
-                taskGroup.addTask {
-                    try await Task.sleep(until: deadline)
-                    throw OperationError.timedOut
-                }
-                
-                do
-                {
-                    for try await _ in taskGroup.prefix(1)
-                    {
-                        // We only care about the first child task to complete.
-                        taskGroup.cancelAll()
-                        break
-                    }
-                }
-                catch OperationError.timedOut
-                {
-                    // We took too long to finish and return the final result,
-                    // so we'll now present a normal notification when finished.
-                    let operation = await self.operationActor.operation
-                    operation?.presentsFinishedNotification = true
-                    
-                    try await self.requestToContinueInForeground()
-                }
-            }
-            
-            return .result(dialog: "All apps have been refreshed.")
-        }
-        catch
-        {
-            let intentError = IntentError(error)
-            throw intentError
-        }
-    }
-}
+    static var title: LocalizedStringResource = "تمدید اپ‌های آی‌اپس کیت"
+    static var description = IntentDescription("تمدید اپ‌ها و خود کیت؛ اتصال محلی باید از قبل روشن باشد.")
+    static var openAppWhenRun = false
+    init() {}
+    init(presentsNotifications: Bool) {}
 
-@available(iOS 17.0, tvOS 17.0, *)
-private extension RefreshAllAppsIntent
-{
-    func refreshAllApps() async throws
-    {
-        try await DatabaseManager.shared.start()
-        
-        let context = DatabaseManager.shared.persistentContainer.newBackgroundContext()
-        let installedApps = await context.perform { InstalledApp.fetchAppsForRefreshingAll(in: context) }
-        
-        try await withCheckedThrowingContinuation { continuation in
-            let operation = try? AppManager.shared.backgroundRefresh(installedApps, presentsNotifications: self.presentsNotifications) { (result) in
-                do
-                {
-                    let results = try result.get()
-                    
-                    for (_, result) in results
-                    {
-                        guard case let .failure(error) = result else { continue }
-                        throw error
-                    }
-                    
-                    continuation.resume()
-                }
-                catch OperationError.noInstalledApps
-                {
-                    continuation.resume()
-                }
-                catch
-                {
-                    continuation.resume(throwing: error)
-                }
-            }
-            
-            guard let operation else {
-                debugLog("[RefreshAllAppsIntent] backgroundRefresh instance is nil")
-                return 
-            }
-            
-            operation.ignoresServerNotFoundError = false
-            
-            self.progress.addChild(operation.progress, withPendingUnitCount: 1)
-            
-            Task {
-                await self.operationActor.set(operation)
-            }
+    @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
+        let report = await IAppsKitAutoRefresh.shared.refresh(origin: .shortcut)
+        await IAppsKitAutoRefresh.shared.schedule(afterAttempt: true)
+        guard report.outcome == .renewed || report.outcome == .upToDate else {
+            throw IntentError(NSError(domain: "ir.iapps.kit.renewal", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: report.message]))
         }
+        return .result(dialog: "\(report.message)")
     }
 }

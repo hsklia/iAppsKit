@@ -47,6 +47,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate
     func sceneDidBecomeActive(_ scene: UIScene)
     {
         debugLog("[SceneDelegate] sceneDidBecomeActive() invoked")
+        Task { await IAppsKitAutoRefresh.shared.schedule() }
         defer {
             // dump sidebackup logs if any
             Task.detached { await AppDelegate.dumpSideBackupLogsIfNeeded() }
@@ -61,6 +62,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate
 
     func sceneDidEnterBackground(_ scene: UIScene)
     {
+        Task { await IAppsKitAutoRefresh.shared.schedule() }
         // Called as the scene transitions from the foreground to the background.
         // Use this method to save data, release shared resources, and store enough scene-specific state information
         // to restore the scene back to its current state.

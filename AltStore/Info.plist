@@ -329,5 +329,9 @@
 	</array>
 	<key>IAppsKitTestImport</key>
 	<string>$(IAPPS_KIT_TEST_IMPORT_FLAG)</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(MAIN_BUNDLE_IDENTIFIER).renewal</string>
+	</array>
 </dict>
 </plist>

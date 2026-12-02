@@ -19,9 +19,10 @@ public struct ShortcutsProvider: AppShortcutsProvider
                         "Refresh my \(.applicationName) apps",
                         "Refresh apps with \(.applicationName)",
                     ],
-                    shortTitle: "Refresh All Apps",
+                    shortTitle: "تمدید اپ‌ها",
                     systemImageName: "arrow.triangle.2.circlepath")
 
+        #if IAPPS_KIT_TEST_IMPORT
         AppShortcut(intent: InstallIPAIntent(),
                     phrases: [
                         "Install IPA with \(.applicationName)",
@@ -29,9 +30,10 @@ public struct ShortcutsProvider: AppShortcutsProvider
                     ],
                     shortTitle: "Install IPA",
                     systemImageName: "square.and.arrow.down")
+        #endif
     }
     
     public static var shortcutTileColor: ShortcutTileColor {
-        return .teal
+        return .blue
     }
 }

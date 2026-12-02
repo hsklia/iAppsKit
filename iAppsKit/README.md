@@ -113,4 +113,49 @@ fallback, account reset, bundle-ID change or database migration is introduced.
 
 Backend catalog access / authenticated iApps commands remain future integration.
 The production manual-import gate does not establish purchase authorization or
-exclusive iApps installation. Autonomous background renewal remains unfinished.
+exclusive iApps installation. Background renewal behavior and acceptance are described below.
+
+## Background renewal (build 70006)
+
+Kit registers exactly one BGAppRefresh task during launch. Its identifier is
+`<actual signed bundle identifier>.renewal`; the declared task ID is rewritten
+by the existing signing pipeline with the user team suffix. The host does not
+schedule Kit work, and no server or Apple password is introduced.
+
+An enabled task requests opportunities at most a day apart, refreshes active
+apps (including Kit) inside their four-day expiry window, and avoids retrying
+a recently refreshed app within six hours. Failed attempts back off from fifteen
+minutes to six hours. iOS chooses actual execution; a submitted earliest date
+is not a scheduled appointment. A retry is queued before work starts. Expiration
+or the 25-second budget cancels the underlying pipeline and completes the system
+task once. No silent audio loop is used by the new scheduler.
+
+The local host VPN and, when configured, its Apple/Anisette route must already
+be available. Kit never opens the host or changes its VPN configuration from a
+background task. The user can enable the host's existing optional On Demand,
+keep its local connection active, or set a personal Shortcuts automation with
+Set VPN followed by the Persian Kit renewal action. Force-quitting Kit, Low
+Power Mode, unavailable Background App Refresh, expired login and pre-first-unlock
+protected data can prevent unattended renewal. After-first-unlock Keychain
+access remains unchanged; the screen being locked alone does not block a run
+when the existing database and credentials are accessible.
+
+Renewal is reported only after the actual pipeline returns and persisted
+profile expiry advances. An unchanged but still-valid profile is reported as
+already current. Missing/failed results, interruption and unavailable connectivity
+never become success. Account/Help shows the latest attempt. The bounded public
+`Documents/iapps-renewal-status.json` contains only fixed outcomes, timestamps,
+counts and scheduling flags. Never export the full container or signing material.
+
+    python3 tests/renewal/check.py
+
+The contract runs the actual service with framework/device collaborators replaced.
+It covers task registration, runtime bundle ID, protected-data/account/connection
+gates, unchanged/advanced/partial/missing/duplicate results, overlap, cancellation,
+expiration, disable, safe reports and interrupted-process recovery. These tests
+and a successful build do not prove iOS will schedule real execution. Physical
+acceptance requires the existing authorized iPad: update in place with the same
+user team, run the Shortcuts action with connection available/unavailable, observe
+expiry advance for Kit and a permitted app, then verify a real background launch
+and a locked-screen attempt from the public status file. A debugger-triggered
+task is plumbing evidence only; an overnight naturally scheduled run is separate.

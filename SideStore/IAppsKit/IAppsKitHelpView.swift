@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Small consumer help surface; app rows and operations remain in MyAppsViewController.
 struct IAppsKitHelpView: View {
+    @ObservedObject private var renewal = IAppsKitAutoRefresh.shared
     @State private var connected = false
     @State private var connecting = false
     @State private var connectionFailed = false
@@ -58,8 +59,18 @@ struct IAppsKitHelpView: View {
                 Section("تمدید اعتبار") {
                     Text("در «اپ‌های من»، دکمهٔ اعتبار کنار هر اپ را بزنید. برای تمدید همه، «تمدید همه» را انتخاب کنید.")
                     Text("برای دیدن تاریخ دقیق اعتبار و آخرین تمدید، روی اپ نگه دارید و «اطلاعات» را باز کنید.")
-                    Text("تمدید خودکار هنوز در این نسخه آماده نیست. پیش از پایان اعتبار، اپ‌ها و خودِ کیت را تمدید کنید.")
+                    Toggle("تلاش برای تمدید خودکار", isOn: Binding(get: { renewal.enabled }, set: { renewal.setEnabled($0) }))
+                    Text("این گزینه اتصال محلی را روشن نمی‌کند. در اپ همراه، اتصال خودکار را یک بار فعال کنید یا اتصال را روشن نگه دارید.").foregroundColor(.secondary)
+                    Text("زمان اجرا را iOS تعیین می‌کند. اتصال محلی و اینترنت باید برقرار باشند؛ بستن اجباری کیت یا خاموش‌کردن Background App Refresh می‌تواند جلوی اجرا را بگیرد.")
                         .foregroundColor(.secondary)
+                    if let report = renewal.report {
+                        Text(report.message)
+                        if let date = report.finished { Text("آخرین تلاش: \(IAppsKitProduct.date(date))").foregroundColor(.secondary) }
+                    } else { Text("هنوز تلاشی برای تمدید خودکار ثبت نشده است.").foregroundColor(.secondary) }
+                    if renewal.schedulingUnavailable {
+                        Text("درخواست اجرای پس‌زمینه فعلاً پذیرفته نشد. تنظیمات Background App Refresh و حالت کم‌مصرف را بررسی کنید.").foregroundColor(.orange)
+                    }
+                    Text("برای زمان مشخص، در اپ Shortcuts یک اتوماسیون بسازید: اتصال VPN اپ همراه، سپس «تمدید اپ‌های آی‌اپس کیت». این کار یک بار توسط شما تنظیم می‌شود.").foregroundColor(.secondary)
                 }
                 Section("راهنما") {
                     Link("بازکردن راه‌اندازی در اپ همراه", destination: URL(string: "meloharbor://kit")!)

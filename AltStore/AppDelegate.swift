@@ -126,6 +126,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // Register default settings before doing anything else.
         UserDefaults.registerDefaults()
+        IAppsKitAutoRefresh.shared.register()
         BackgroundServiceManager.ensureBackgroundServicesStarted()
         syncMinimuxerBackendFromUserDefaults()
 
@@ -215,6 +216,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func applicationDidEnterBackground(_ application: UIApplication)
     {
+        Task { await IAppsKitAutoRefresh.shared.schedule() }
         BackgroundServiceManager.ensureBackgroundServicesStarted()
         // Make sure to update SceneDelegate.sceneDidEnterBackground() as well.
         guard let oneMonthAgo = Calendar.current.date(byAdding: .month, value: -1, to: Date()) else { return }
@@ -408,74 +410,14 @@ extension AppDelegate
     
     func application(_ application: UIApplication, performFetchWithCompletionHandler backgroundFetchCompletionHandler: @escaping (UIBackgroundFetchResult) -> Void)
     {
-        BackgroundServiceManager.ensureBackgroundServicesStarted()
-        #if !os(tvOS)
-        if UserDefaults.standard.isBackgroundRefreshEnabled && !UserDefaults.standard.presentedLaunchReminderNotification
-        {
-            let threeHours: TimeInterval = 3 * 60 * 60
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: threeHours, repeats: false)
-            
-            let content = UNMutableNotificationContent()
-            content.title = NSLocalizedString("App Refresh Tip", comment: "")
-            content.body = NSLocalizedString("The more you open SideStore, the more chances it's given to refresh apps in the background.", comment: "")
-            
-            let request = UNNotificationRequest(identifier: "background-refresh-reminder5", content: content, trigger: trigger)
-            UNUserNotificationCenter.current().add(request)
-            
-            UserDefaults.standard.presentedLaunchReminderNotification = true
-        }
-        #endif
-        
-        BackgroundTaskManager.shared.performExtendedBackgroundTask { (taskResult, taskCompletionHandler) in
-            if let error = taskResult.error
-            {
-                debugLog("Error starting extended background task. Aborting. \(error)")
-                backgroundFetchCompletionHandler(.failed)
-                taskCompletionHandler()
-                return
-            }
-            
-            Task.detached(priority: .userInitiated) {
-                do
-                {
-                    try await DatabaseManager.shared.start()
-                    self.performBackgroundFetch { (backgroundFetchResult) in
-                        backgroundFetchCompletionHandler(backgroundFetchResult)
-                    } refreshAppsCompletionHandler: { (refreshAppsResult) in
-                        taskCompletionHandler()
-                    }
-                }
-                catch
-                {
-                    backgroundFetchCompletionHandler(.failed)
-                    taskCompletionHandler()
-                }
-            }
+        Task { @MainActor in
+            let result = await IAppsKitAutoRefresh.shared.refresh(origin: .background)
+            await IAppsKitAutoRefresh.shared.schedule(afterAttempt: true)
+            backgroundFetchCompletionHandler(result.outcome == .renewed ? .newData :
+                (result.outcome == .upToDate ? .noData : .failed))
         }
     }
-    
-    func performBackgroundFetch(backgroundFetchCompletionHandler: @escaping (UIBackgroundFetchResult) -> Void,
-                                refreshAppsCompletionHandler: @escaping (Result<[String: Result<InstalledApp, Error>], Error>) -> Void)
-    {
-        self.fetchSources { (result) in
-            switch result
-            {
-            case .failure: backgroundFetchCompletionHandler(.failed)
-            case .success: backgroundFetchCompletionHandler(.newData)
-            }
-            
-            if !UserDefaults.standard.isBackgroundRefreshEnabled
-            {
-                refreshAppsCompletionHandler(.success([:]))
-            }
-        }
-        
-        guard UserDefaults.standard.isBackgroundRefreshEnabled else { return }
-        
-        let context = DatabaseManager.shared.persistentContainer.newBackgroundContext()
-        let installedApps = InstalledApp.fetchAppsForBackgroundRefresh(in: context)
-        _ = try? AppManager.shared.backgroundRefresh(installedApps, completionHandler: refreshAppsCompletionHandler)
-    }
+
 }
 
 private extension AppDelegate
