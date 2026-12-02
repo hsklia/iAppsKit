@@ -101,7 +101,7 @@ class PillButton: UIButton
             {
                 // Reset insets for custom style.
                 let size = self.fontSize ?? self.storyboardFontSize ?? 14
-                let font = UIFont.boldSystemFont(ofSize: size)
+                let font = UIFont(name: "IRANSansX-Bold", size: size) ?? UIFont.boldSystemFont(ofSize: size)
                 var config = self.configuration ?? UIButton.Configuration.plain()
                 config.titleLineBreakMode = .byClipping
                 config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
@@ -249,11 +249,7 @@ extension PillButton {
         } else if isExpired || installedApp.certificateStatus == .expired {
             self.setDisplayState(.expired)
         } else {
-            let formatter = DateComponentsFormatter()
-            formatter.unitsStyle = .full
-            formatter.allowedUnits = [.day, .hour, .minute]
-            formatter.maximumUnitCount = 1
-            let title = formatter.string(from: currentDate, to: expirationDate) ?? ""
+            let title = IAppsKitProduct.remaining(expirationDate, now: currentDate)
             let days = Calendar.current.dateComponents([.day], from: currentDate, to: expirationDate).day ?? 0
             
             if case .valid(let isCrossSigned) = installedApp.certificateStatus, isCrossSigned {
@@ -343,7 +339,7 @@ private extension PillButton
         
         // Update font after init because the original titleLabel is replaced.
         let size = self.fontSize ?? self.storyboardFontSize ?? 14
-        let font = UIFont.boldSystemFont(ofSize: size)
+        let font = UIFont(name: "IRANSansX-Bold", size: size) ?? UIFont.boldSystemFont(ofSize: size)
         self.titleLabel?.font = font
         self.titleLabel?.adjustsFontSizeToFitWidth = false
         self.titleLabel?.numberOfLines = 1

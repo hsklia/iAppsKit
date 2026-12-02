@@ -30,6 +30,15 @@ final class AuthenticationViewController: UIViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        view.semanticContentAttribute = .forceRightToLeft
+        navigationItem.title = "ورود به حساب اپل"
+        appleIDTextField.placeholder = "ایمیل حساب اپل"
+        appleIDTextField.textAlignment = .left
+        appleIDTextField.semanticContentAttribute = .forceLeftToRight
+        passwordTextField.placeholder = "رمز حساب اپل"
+        passwordTextField.textAlignment = .left
+        passwordTextField.semanticContentAttribute = .forceLeftToRight
+        signInButton.setTitle("ورود", for: .normal)
         
         // fetch anisette servers asap when loading Auth Screen (if list is empty)
         Task {

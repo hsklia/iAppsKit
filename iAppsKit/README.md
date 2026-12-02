@@ -86,6 +86,31 @@ separately from the successful helper install and the offline wire tests.
 - Optional On Demand is experimental and not per-app VPN. Another VPN may replace
   it. Background execution is scheduled by iOS, never guaranteed every 7 days.
 
-Backend catalog access / signed iApps commands are separate future integration;
-this fork currently retains SideStore's generic app/source import features. It
-must not be described as enforcing exclusive iApps purchases before that work.
+## Persian consumer interface
+
+The native My Apps controller, list layout, app cards, progress and operation
+pipeline are retained. The consumer tabs are My Apps and Account/Help, with Persian
+copy, right-to-left layout, IranSansX and iApps blue. Generic news/source/browse,
+developer settings, JIT, profile/certificate editors and backup controls have no
+consumer entry. Open-source credits remain in Account/Help and repository licenses.
+App information reads the current persisted profile expiry and refresh time;
+successful foreground refresh now has explicit Persian feedback.
+
+Production builds disable manual IPA import at compile time and omit document
+import registration from the packaged IPA. Test builds require the explicit
+--test-import build option (IAPPS_KIT_TEST_IMPORT_FLAG=IAPPS_KIT_TEST_IMPORT).
+Incoming install/source/certificate/pairing URLs cannot enable these capabilities.
+
+    python3 tests/consumer/check.py
+    python3 tests/packaging/test_metadata.py
+    python3 scripts/build-iappskit.py --test-import
+
+Simulator UI testing uses Xcode's local ad-hoc signing with the declared App Group.
+Debug simulator code resolves the declared group because the signing parser reads
+the device signature rather than Xcode's simulated entitlement section. Device
+builds continue to require the real signed entitlement; no private-database
+fallback, account reset, bundle-ID change or database migration is introduced.
+
+Backend catalog access / authenticated iApps commands remain future integration.
+The production manual-import gate does not establish purchase authorization or
+exclusive iApps installation. Autonomous background renewal remains unfinished.

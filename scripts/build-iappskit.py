@@ -35,6 +35,12 @@ def package(app, output):
         payload = Path(tmp) / 'Payload'
         payload.mkdir()
         shutil.copytree(app, payload / 'IAppsKit.app', symlinks=True)
+        copied_info = payload / 'IAppsKit.app/Info.plist'
+        if plist.get('IAppsKitTestImport') != 'IAPPS_KIT_TEST_IMPORT':
+            # The production artifact must not advertise manual file import.
+            production_info = plistlib.loads(copied_info.read_bytes())
+            production_info.pop('CFBundleDocumentTypes', None)
+            copied_info.write_bytes(plistlib.dumps(production_info, sort_keys=False))
         run('ditto', '-c', '-k', '--keepParent', '--norsrc', '--noextattr', '--noacl', str(payload), str(ipa))
     with zipfile.ZipFile(ipa) as archive:
         if archive.testzip() is not None:
@@ -73,6 +79,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', action='store_true')
     parser.add_argument('--package-only', type=Path)
+    parser.add_argument('--test-import', action='store_true',
+                        help='Explicit test build only: include manual IPA import')
     args = parser.parse_args()
     if args.package_only:
         package(args.package_only.resolve(), KIT / '.build/releases/iappskit')
@@ -84,6 +92,8 @@ if __name__ == '__main__':
             '-configuration', 'Release', '-sdk', sdk, '-destination', destination,
             '-derivedDataPath', str(derived), '-clonedSourcePackagesDirPath', str(KIT / '.build/IAppsKitPackages'),
             'CODE_SIGNING_ALLOWED=NO', 'CODE_SIGNING_REQUIRED=NO',
-            'DEVELOPMENT_TEAM=', 'ARCHS=arm64', 'build')
+            'DEVELOPMENT_TEAM=', 'ARCHS=arm64',
+            'IAPPS_KIT_TEST_IMPORT_FLAG=' + ('IAPPS_KIT_TEST_IMPORT' if args.test_import else ''),
+            'build')
         if not args.simulator:
             package(derived / 'Build/Products/Release-iphoneos/IAppsKit.app', KIT / '.build/releases/iappskit')

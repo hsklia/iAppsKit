@@ -42,6 +42,25 @@ class PackagingMetadataTests(unittest.TestCase):
                 self.assertEqual(archive.read('Payload/IAppsKit.app/Fixture'), b'public packaging fixture')
                 self.assertEqual(plistlib.loads(archive.read('Payload/IAppsKit.app/Info.plist')), info)
 
+    def test_production_ipa_does_not_advertise_manual_file_import(self):
+        with tempfile.TemporaryDirectory(prefix='kit-import-fixture-') as temp:
+            root = Path(temp)
+            app = root / 'Fixture.app'
+            app.mkdir()
+            base = {'CFBundleIdentifier': 'ir.iapps.kit', 'CFBundleDisplayName': 'iApps Kit',
+                    'CFBundleVersion': '70005', 'CFBundleShortVersionString': '0.7.0', 'MinimumOSVersion': '18.0',
+                    'CFBundleDocumentTypes': [{'CFBundleTypeName': 'iOS App'}]}
+            for flag, expected in [('', False), ('IAPPS_KIT_TEST_IMPORT', True)]:
+                info = dict(base, IAppsKitTestImport=flag)
+                (app / 'Info.plist').write_bytes(plistlib.dumps(info))
+                output = root / ('test' if expected else 'production')
+                PACKAGER.package(app, output)
+                with zipfile.ZipFile(output / 'IAppsKit.ipa') as archive:
+                    result = plistlib.loads(archive.read('Payload/IAppsKit.app/Info.plist'))
+                self.assertEqual('CFBundleDocumentTypes' in result, expected)
+                self.assertEqual(result['CFBundleIdentifier'], base['CFBundleIdentifier'])
+                self.assertEqual(result['CFBundleVersion'], base['CFBundleVersion'])
+
 
 if __name__ == '__main__':
     unittest.main()

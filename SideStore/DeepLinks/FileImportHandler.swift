@@ -33,6 +33,7 @@ public final class FileImportHandler {
 
     @discardableResult
     public func handle(fileURL: URL) -> Bool {
+        guard IAppsKitProduct.permitsManualFile(fileURL) else { return false }
         debugLog("[FileImportHandler] handle(fileURL:) called with URL: \(fileURL)")
 
         let isSecured = fileURL.startAccessingSecurityScopedResource()

@@ -89,6 +89,11 @@ class MyAppsViewController: UICollectionViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        self.title = NSLocalizedString("My Apps", comment: "")
+        self.collectionView.semanticContentAttribute = .forceRightToLeft
+        if !IAppsKitProduct.allowsTestImport { self.navigationItem.leftBarButtonItem = nil }
+        self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: "اتصال", style: .plain,
+            target: self, action: #selector(showKitConnection))
         
         // Allows us to intercept delegate callbacks.
         self.updatesDataSource.fetchedResultsController.delegate = self
@@ -184,6 +189,10 @@ class MyAppsViewController: UICollectionViewController
     override func viewDidLayoutSubviews()
     {
         super.viewDidLayoutSubviews()
+    }
+
+    @objc private func showKitConnection() {
+        (tabBarController as? TabBarController)?.showKitHelp()
     }
 
     override func viewDidAppear(_ animated: Bool)
@@ -497,6 +506,9 @@ private extension MyAppsViewController
             cell.bannerView.button.configure(for: installedApp)
             cell.bannerView.button.isIndicatingActivity = false
             cell.bannerView.configure(for: installedApp, action: .custom(cell.bannerView.button.title(for: .normal) ?? ""))
+            cell.bannerView.titleLabel.font = UIFont(name: "IRANSansX-Bold", size: 17)
+            cell.bannerView.subtitleLabel.font = UIFont(name: "IRANSansX-Regular", size: 13)
+            cell.bannerView.buttonLabel.font = UIFont(name: "IRANSansX-Regular", size: 11)
             
             if cell.bundleIdentifier != installedApp.bundleIdentifier
             {
@@ -724,7 +736,17 @@ private extension MyAppsViewController
                     }
                 }
                 
-                guard !failures.isEmpty else { return }
+                guard !failures.isEmpty else {
+                    let completed = !results.isEmpty && results.values.allSatisfy {
+                        if case .success = $0 { return true }; return false
+                    }
+                    if completed {
+                        ToastView(text: "تمدید انجام شد",
+                                  detailText: "اعتبار تازه روی دستگاه اعمال شد. تاریخ دقیق را در «اطلاعات» ببینید.")
+                            .show(in: self)
+                    }
+                    return
+                }
                 
                 if let failure = failures.first, results.count == 1
                 {
@@ -941,20 +963,12 @@ private extension MyAppsViewController
     
     @IBAction func sideloadApp(_ sender: UIBarButtonItem)
     {
-        InstallAppDialog.presentSourceSelection(
-            from: self,
-            barButtonItem: sender,
-            onChooseFiles: { [weak self] in
-                #if !os(tvOS)
-                self?.presentDocumentPicker()
-                #else
-                self?.presentTVWebTransfer()
-                #endif
-            },
-            onConfirm: { [weak self] url in
-                self?.sideloadApp(at: url) { _ in }
-            }
-        )
+        guard IAppsKitProduct.allowsTestImport else { return }
+        #if !os(tvOS)
+        self.presentDocumentPicker()
+        #else
+        self.presentTVWebTransfer()
+        #endif
     }
     
     #if !os(tvOS)
@@ -986,6 +1000,7 @@ private extension MyAppsViewController
     
     func sideloadApp(at url: URL, completion: @escaping (Result<Void, Error>) -> Void)
     {
+        guard IAppsKitProduct.permitsManualFile(url) else { return }
         self.pendingImportURL = nil
         self.navigationItem.leftBarButtonItem?.isIndicatingActivity = true
         
@@ -1793,6 +1808,7 @@ private extension MyAppsViewController
 
     private func presentImportDialog(for url: URL)
     {
+        guard IAppsKitProduct.permitsManualFile(url) else { return }
         InstallAppDialog.present(
             ipaURL: url,
             from: self,
@@ -2159,7 +2175,8 @@ extension MyAppsViewController
         }
         
         let infoAction = UIAction(title: NSLocalizedString("Info", comment: ""), image: UIImage(systemName: "info.circle")) { [weak self] (action) in
-            self?.showAppInfo(installedApp)
+            guard let self else { return }
+            IAppsKitAppInfo.present(installedApp, from: self)
         }
         
         var changeIconActions = [chooseIconAction]
@@ -2310,26 +2327,11 @@ extension MyAppsViewController
         
         actions.append(infoAction)
         
-        // Change the order of entries to make changes to how the context menu is displayed
-        let orderedActions = [
-            openMenu,
-            refreshAction,
-            resignAction,
-            reinstallMenu,
-            profileMenu,
-            activateAction,
-            jitAction,
-            changeIconMenu,
-            backupMenu,
-            infoAction,
-            deactivateAction,
-            deleteAppAction,
-            removeAction,
-        ]
-        
-        // remove non-selected actions from the all-actions ordered list
-        // this way the declaration of the action in the above code doesn't determine the context menu order
-        actions = orderedActions.filter{ action in actions.contains(action)}
+        // Keep the original app card and its essential actions.
+        let consumerActions: [UIMenuElement] = installedApp.isActive
+            ? [openMenu, refreshAction, infoAction, deactivateAction]
+            : [activateAction, infoAction]
+        actions = consumerActions.filter { actions.contains($0) }
         
         var title: String?
                 

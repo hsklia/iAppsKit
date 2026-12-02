@@ -23,6 +23,7 @@ final class LaunchViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        UserDefaults.standard.hasCompletedOnboarding = true
         debugLog("[LaunchViewController] viewDidLoad()")
         destinationViewController = storyboard!.instantiateViewController(withIdentifier: "tabBarController") as? TabBarController
 
@@ -231,12 +232,18 @@ final class LaunchViewController: UIViewController {
             Task.detached { @MainActor [weak self] in
                 guard let self = self else { return }
                 if AppBootManager.shared.needsPairingPrompt {
-                    await AppBootManager.shared.promptForPairing(on: self)
+                    #if !targetEnvironment(simulator)
+                    let alert = UIAlertController(title: "راه‌اندازی دستگاه کامل نیست",
+                        message: "برای نصب و تمدید، راه‌اندازی همین دستگاه را در اپ همراه تکمیل کنید.",
+                        preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "بازکردن اپ همراه", style: .default) { _ in
+                        UIApplication.shared.open(URL(string: "meloharbor://kit")!)
+                    })
+                    alert.addAction(UIAlertAction(title: "فعلاً نه", style: .cancel))
+                    self.present(alert, animated: true)
+                    #endif
                 }
                 
-                if AppBootManager.shared.needsSideJITPrompt {
-                    SideJITManager.shared.presentJITPrompt(presentingVC: self)
-                }
             }
         }
     }

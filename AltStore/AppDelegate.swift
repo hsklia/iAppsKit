@@ -333,6 +333,7 @@ private extension AppDelegate
     {
         if url.isFileURL
         {
+            guard IAppsKitProduct.permitsManualFile(url) else { return false }
             guard url.pathExtension.lowercased() == "ipa" else { return false }
 
             // Copy the shared .ipa out of its security-scoped location into a

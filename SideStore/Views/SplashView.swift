@@ -34,7 +34,7 @@ struct SplashView: View {
             VStack(spacing: 16) {
                 Spacer()
 
-                Image(uiImage: UIImage(named: "AppIcon") ?? UIImage(named: "AppIcon60x60") ?? UIImage(systemName: "app.fill")!)
+                Image(uiImage: UIImage(named: "IAppsKitBrand") ?? UIImage(systemName: "app.fill")!)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 104, height: 104)
@@ -49,15 +49,15 @@ struct SplashView: View {
                         isBreathing = true
                     }
 
-                Text(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "SideStore")
-                    .font(.system(size: 24, weight: .bold))
+                Text(IAppsKitProduct.title)
+                    .font(.custom("IRANSansX-Bold", size: 24))
                     .foregroundColor(.primary)
 
                 Spacer()
 
                 if !viewModel.status.isEmpty {
                     Text(viewModel.status)
-                        .font(.system(size: 14))
+                        .font(.custom("IRANSansX-Regular", size: 14))
                         .foregroundColor(.secondary)
                         .transition(.opacity)
                 }

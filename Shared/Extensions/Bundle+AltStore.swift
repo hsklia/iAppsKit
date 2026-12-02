@@ -72,6 +72,12 @@ public extension Bundle
     @objc dynamic static let baseAltStoreAppGroupID = "group." + Bundle.Info.appbundleIdentifier
 
     var appGroups: [String] {
+        #if DEBUG && targetEnvironment(simulator) && !WIDGET_EXTENSION
+        // Xcode puts simulator entitlements in __TEXT, while the signing parser
+        // below reads the device code-signature blob. Use the same declared
+        // simulator group; device builds still require the signed entitlement.
+        return ["group." + Bundle.Info.activeBundleIdentifier]
+        #else
         guard let execURL = self.executableURL else { return [] }
 
         let modDate = (try? execURL.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
@@ -94,6 +100,7 @@ public extension Bundle
             appGroupsCache[execURL] = (modDate: modDate, groups: groups)
             return groups
         }
+        #endif
     }
     
     // @livecontainer

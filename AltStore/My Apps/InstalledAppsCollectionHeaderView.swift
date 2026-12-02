@@ -17,12 +17,12 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
     {
         self.textLabel = UILabel()
         self.textLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.textLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        self.textLabel.font = UIFont(name: "IRANSansX-Bold", size: 24) ?? .boldSystemFont(ofSize: 24)
         self.textLabel.accessibilityTraits.insert(.header)
         
         self.button = UIButton(type: .system)
         self.button.translatesAutoresizingMaskIntoConstraints = false
-        self.button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        self.button.titleLabel?.font = UIFont(name: "IRANSansX-Regular", size: 16) ?? .systemFont(ofSize: 16)
         
         super.init(frame: frame)
         

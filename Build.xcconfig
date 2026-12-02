@@ -2,7 +2,7 @@
 // https://help.apple.com/xcode/#/dev745c5c974
 
 MARKETING_VERSION = 0.7.0
-CURRENT_PROJECT_VERSION = 70004
+CURRENT_PROJECT_VERSION = 70005
 
 // Vars to be overwritten by `CodeSigning.xcconfig` if exists
 DEVELOPMENT_TEAM =
@@ -27,3 +27,6 @@ DEBUG_ACTIVITY_MODE = disable
 
 // Mute warnings about duplicate classes in AuthKit and AuthUIKit
 DEBUG_DUPLICATE_CLASSES = NO
+
+// Test file import is explicitly enabled for test artifacts only.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(IAPPS_KIT_TEST_IMPORT_FLAG)

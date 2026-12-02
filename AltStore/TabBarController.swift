@@ -7,26 +7,24 @@
 //
 
 @preconcurrency import UIKit
+import SwiftUI
 
 extension TabBarController
 {
     private enum Tab: Int, CaseIterable
     {
-        case news
-        case sources
-        case browse
         case myApps
-        case settings
+        case help
     }
 }
 
 final class TabBarController: UITabBarController
 {
+    func showKitHelp() { self.selectedIndex = Tab.help.rawValue }
     private var initialSegue: (identifier: String, sender: Any?)?
     
     private var _viewDidAppear = false
     
-    private var sourcesViewController: SourcesViewController!
     
     required init?(coder aDecoder: NSCoder)
     {
@@ -42,11 +40,26 @@ final class TabBarController: UITabBarController
         super.viewDidLoad()
         debugLog("[TabBarController] viewDidLoad()")
         
-        let browseNavigationController = self.viewControllers![Tab.browse.rawValue] as! UINavigationController
-        browseNavigationController.tabBarItem.image = UIImage(systemName: "bag")
-        
-        let sourcesNavigationController = self.viewControllers![Tab.sources.rawValue] as! UINavigationController
-        self.sourcesViewController = sourcesNavigationController.viewControllers.first as? SourcesViewController
+        // Keep the original My Apps controller, its cells and operation handling.
+        let myApps = self.viewControllers![3] as! UINavigationController
+        let help = UIHostingController(rootView: IAppsKitHelpView())
+        myApps.tabBarItem = UITabBarItem(title: "اپ‌های من", image: UIImage(systemName: "square.stack.fill"), tag: 0)
+        help.tabBarItem = UITabBarItem(title: "حساب و راهنما", image: UIImage(systemName: "person.crop.circle"), tag: 1)
+        self.viewControllers = [myApps, help]
+        self.selectedIndex = 0
+        self.view.semanticContentAttribute = .forceRightToLeft
+        myApps.view.semanticContentAttribute = .forceRightToLeft
+        self.tabBar.semanticContentAttribute = .forceRightToLeft
+        ThemeManager.shared.primaryColor = .systemBlue
+        self.tabBar.tintColor = .systemBlue
+        self.view.tintColor = .systemBlue
+        myApps.navigationBar.tintColor = .systemBlue
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.largeTitleTextAttributes = [.font: UIFont(name: "IRANSansX-Bold", size: 34) ?? .boldSystemFont(ofSize: 34)]
+        appearance.titleTextAttributes = [.font: UIFont(name: "IRANSansX-Bold", size: 17) ?? .boldSystemFont(ofSize: 17)]
+        myApps.navigationBar.standardAppearance = appearance
+        myApps.navigationBar.scrollEdgeAppearance = appearance
     }
     
     override func viewDidAppear(_ animated: Bool)
@@ -87,12 +100,7 @@ extension TabBarController
             return
         }
                 
-        if let notification = (sender as? Notification), let sourceURL = notification.userInfo?[AppDelegate.addSourceDeepLinkURLKey] as? URL
-        {
-            self.sourcesViewController?.deepLinkSourceURL = sourceURL
-        }
-        
-        self.selectedIndex = Tab.sources.rawValue
+        self.selectedIndex = Tab.help.rawValue
     }
 }
 
@@ -105,6 +113,6 @@ private extension TabBarController
 
     @objc func openErrorLog(_ notification: Notification)
     {
-        self.selectedIndex = Tab.settings.rawValue
+        self.selectedIndex = Tab.help.rawValue
     }
 }

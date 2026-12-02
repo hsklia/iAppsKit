@@ -5,7 +5,7 @@
 	<key>ALTAnisetteURL</key>
 	<string>https://ani.sidestore.io</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>fa</string>
 	<key>CFBundleDisplayName</key>
 	<string>iApps Kit</string>
 	<key>CFBundleDocumentTypes</key>
@@ -318,5 +318,16 @@
 	</array>
 	<key>IAppsKitBootstrapProtocol</key>
 	<integer>1</integer>
+	<key>UIAppFonts</key>
+	<array>
+		<string>IRANSansX-Regular.ttf</string>
+		<string>IRANSansX-Bold.ttf</string>
+	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fa</string>
+	</array>
+	<key>IAppsKitTestImport</key>
+	<string>$(IAPPS_KIT_TEST_IMPORT_FLAG)</string>
 </dict>
 </plist>
