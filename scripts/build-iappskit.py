@@ -35,7 +35,7 @@ def package(app, output):
         payload = Path(tmp) / 'Payload'
         payload.mkdir()
         shutil.copytree(app, payload / 'IAppsKit.app', symlinks=True)
-        run('ditto', '-c', '-k', '--keepParent', str(payload), str(ipa))
+        run('ditto', '-c', '-k', '--keepParent', '--norsrc', '--noextattr', '--noacl', str(payload), str(ipa))
     with zipfile.ZipFile(ipa) as archive:
         if archive.testzip() is not None:
             raise ValueError('IPA archive is corrupt')

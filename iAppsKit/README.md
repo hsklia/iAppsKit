@@ -36,6 +36,8 @@ git submodule update --init --recursive
 swiftc SideStore/IAppsKit/CompanionLink.swift tests/companion/main.swift -o /tmp/kit-links
 /tmp/kit-links
 python3 tests/companion/preflight.py
+python3 tests/packaging/test_metadata.py
+python3 Dependencies/SideSign/scripts/test-anisette-wire.py
 python3 scripts/build-iappskit.py
 ```
 
@@ -45,6 +47,33 @@ packages a previously built device app. Artifacts and measured metadata go to
 profile. Publish the unsigned IPA, icon, source.json, default-sources.json,
 bootstrap.json and a recursive source archive under the immutable test tag.
 `iAppsKit/release.json` supplies the owned release URL and identity.
+
+The IPA packager excludes macOS resource forks, extended attributes and ACLs.
+Its regression uses a real FinderInfo attribute, first verifies that the old
+ditto invocation creates AppleDouble sidecars, then verifies their absence and
+unchanged app contents with the production packager. Existing source IPAs are
+not rewritten by this packaging correction.
+
+The owned SideSign dependency retains the original 16-byte V3 Anisette
+identifier in both HTTP and WebSocket requests using standard padded Base64.
+Its remote manager derives the default local-user header from the SHA-256 of
+those same bytes, retaining explicit caller overrides. The imported ADI blob,
+UUID, exact server and account are preserved; no re-provisioning/reset is used
+as a workaround. Eleven SideSign tests pass, including actual loopback HTTP/
+WebSocket requests and an imported-identity manager test that forbids a new
+provisioning request. These checks do not establish real Apple acceptance.
+
+## In-place update for the Anisette correction
+
+Build 70004 (`v0.7.0-iapps.4`) must be signed through the normal helper with the
+same user account/team as the installed Kit. Keep Kit installed and preserve its
+data and Keychain. Do not sign it with the helper developer's team, remove the
+ADI blob, rotate servers, or delete the private hand-off to clear the error.
+The private hand-off is retried after an unsuccessful account validation and
+removed only after the existing restore checks pass. First verify account
+restoration and real Anisette fetching; then verify a permitted app install,
+foreground refresh and self-refresh with data retained. Record these results
+separately from the successful helper install and the offline wire tests.
 
 ## Physical acceptance still required
 
