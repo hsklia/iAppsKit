@@ -231,6 +231,15 @@ final class LaunchViewController: UIViewController {
             
             Task.detached { @MainActor [weak self] in
                 guard let self = self else { return }
+                #if !targetEnvironment(simulator)
+                if AppBootManager.shared.needsPairingPrompt {
+                    do { try await IAppsKitBootstrap.shared.restoreIfNeeded(waitForHandoff: true) }
+                    catch { debugLog("iApps Kit bootstrap restore is pending; reconnect and retry.") }
+                    if case .success(true) = await isMinimuxerReady() {
+                        AppBootManager.shared.needsPairingPrompt = false
+                    }
+                }
+                #endif
                 if AppBootManager.shared.needsPairingPrompt {
                     #if !targetEnvironment(simulator)
                     let alert = UIAlertController(title: "راه‌اندازی دستگاه کامل نیست",

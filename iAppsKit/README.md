@@ -11,7 +11,10 @@ are retained. Fork changes include AI assistance and are not an upstream contrib
    installs it and writes a private, bounded account hand-off through House Arrest.
 3. Kit restores the exact team, existing certificate/key, Xcode token and anisette
    identity. Its exact anisette server is persisted in the local server list with automatic list replacement disabled. No Apple password is transferred. The file is removed only after
-   Keychain read-back and read-only Apple team validation succeed. Recovery keeps
+   Keychain read-back and read-only Apple team validation succeed. A new hand-off
+   also reapplies the RP protocol preferences inside Kit and rebinds minimuxer
+   from the transferred file, replacing any cached pairing from an earlier run.
+   Recovery keeps
    existing app data and refuses to switch an existing Kit to another Apple ID.
 4. Kit owns app installation, refresh and self-refresh. MeloHarbor owns the local
    packet tunnel and its optional Apple/Anisette-only Xray route. SideInstaller is
@@ -36,6 +39,7 @@ git submodule update --init --recursive
 swiftc SideStore/IAppsKit/CompanionLink.swift tests/companion/main.swift -o /tmp/kit-links
 /tmp/kit-links
 python3 tests/companion/preflight.py
+python3 tests/bootstrap/check.py
 python3 tests/packaging/test_metadata.py
 python3 Dependencies/SideSign/scripts/test-anisette-wire.py
 python3 scripts/build-iappskit.py
@@ -85,6 +89,25 @@ separately from the successful helper install and the offline wire tests.
   unrelated browsing remain direct; simulator cannot prove this.
 - Optional On Demand is experimental and not per-app VPN. Another VPN may replace
   it. Background execution is scheduled by iOS, never guaranteed every 7 days.
+
+## Already-installed Kit hand-off (build 70007)
+
+A physical build-70006 recovery exposed a late-delivery race: Kit launched about
+three seconds before the helper committed its fresh pairing file. Its account
+hand-off was consumed, but minimuxer retained the old pairing in memory. Native
+operations failed pair verification (103/5); restarting Kit loaded the new file,
+passed the live device query, and the same IPA installed successfully.
+
+Build 70007 rebinds the transferred pairing before consuming the account hand-off.
+Foreground activation retries a pending hand-off. Before the launch UI shows an
+invalid-setup warning, that specific path waits up to five seconds for late file
+delivery and checks the real peer again. Normal launches with no pending hand-off
+do not wait. Concurrent import triggers coalesce; failed import retains the file;
+an older import does not delete a newer payload that arrived during validation.
+No password is persisted, no certificate is created/revoked, and existing apps,
+account guards, Keychain and team identity are retained. Sign an in-place update
+through the helper with the same personal team; never substitute the helper's
+operator signing identity. The new build's physical race test remains pending.
 
 ## Persian consumer interface
 

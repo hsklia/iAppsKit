@@ -2,6 +2,7 @@
 import Foundation
 import SideSign
 import CoreData
+import MinimuxerCommon
 
 actor IAppsKitBootstrap {
     static let shared = IAppsKitBootstrap()
@@ -19,11 +20,24 @@ actor IAppsKitBootstrap {
         let anisetteServer: URL
     }
     private var task: Task<Void, Error>?
-    private var file: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    private let file: URL
+    init(fileURL: URL? = nil) {
+        self.file = fileURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("iapps-kit-bootstrap.json")
     }
-    func restoreIfNeeded() async throws {
+    func restoreIfNeeded(waitForHandoff: Bool = false) async throws {
+        if let task { return try await task.value }
+        // An already-installed Kit can resume before House Arrest finishes
+        // delivering the new files. Only the launch-time invalid-pairing gate
+        // waits briefly; normal launches/operations with no hand-off stay fast.
+        if waitForHandoff {
+            for _ in 0..<20 {
+                try Task.checkCancellation()
+                if FileManager.default.fileExists(atPath: file.path) { break }
+                try await Task.sleep(nanoseconds: 250_000_000)
+                if let task { return try await task.value }
+            }
+        }
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         if let task { return try await task.value }
         let work = Task { try await self.restore() }
@@ -54,6 +68,13 @@ actor IAppsKitBootstrap {
         if let existing = AuthManager.shared.currentAppleID,
            existing.caseInsensitiveCompare(p.email) != .orderedSame { throw failure }
         let cert = try CertificateManager.parse(p.certificateData, password: p.certificatePassword)
+        // The file on disk can be new while minimuxer still holds the old key
+        // in memory. Rebind before clearing the hand-off or allowing operations.
+        guard PairingFileManager.shared.hasPairingFile(for: .rppairing) else { throw failure }
+        PairingFileManager.shared.preferredProtocol = .rppairing
+        UserDefaults.standard.isPairingReset = false
+        try await minimuxerSwitchPairingProtocol(to: .rppairing)
+        AppBootManager.shared.needsPairingPrompt = false
         try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: file.path)
         var privateFile = file
         var values = URLResourceValues(); values.isExcludedFromBackup = true
@@ -79,7 +100,11 @@ actor IAppsKitBootstrap {
         AnisetteDataManager.shared.clearCache()
         // Only read Apple account/team data here. No registration, revoke or profile creation.
         try await AuthManager.shared.restoreBootstrapTeam(identifier: p.teamID)
-        try FileManager.default.removeItem(at: file)
+        // A later recovery may replace this path while Apple is responding.
+        // Never remove a newer hand-off after completing an older import.
+        if try Data(contentsOf: file) == data {
+            try FileManager.default.removeItem(at: file)
+        }
     }
     private var failure: Error {
         OperationError.invalidParameters("iApps Kit setup could not be restored. Keep this app installed, connect with MeloHarbor and retry setup using the same Apple account.")

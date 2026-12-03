@@ -28,7 +28,7 @@ final class PipelineExecutor: @unchecked Sendable {
         permissionsMode: PermissionReviewMode,
         operationProgress: Progress?
     ) async throws -> InstalledApp {
-        try await IAppsKitBootstrap.shared.restoreIfNeeded()
+        try await IAppsKitBootstrap.shared.restoreIfNeeded(waitForHandoff: AppBootManager.shared.needsPairingPrompt)
         var finalApp: InstalledApp?
         
         for pipelineStep in pipelineSteps {

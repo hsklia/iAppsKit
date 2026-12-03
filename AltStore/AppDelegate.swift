@@ -245,6 +245,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication)
     {
+        #if !targetEnvironment(simulator)
+        Task {
+            do {
+                try await DatabaseManager.shared.start()
+                try await IAppsKitBootstrap.shared.restoreIfNeeded(waitForHandoff: AppBootManager.shared.needsPairingPrompt)
+            } catch {
+                debugLog("iApps Kit bootstrap restore is pending; reconnect and retry.")
+            }
+        }
+        #endif
         // Flush any .ipa import that arrived before the app was active (cold launch).
         guard let url = self.pendingImportIPAURL else { return }
         self.pendingImportIPAURL = nil
